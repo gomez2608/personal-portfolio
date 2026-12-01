@@ -1,0 +1,21 @@
+{
+  "issue": 2,
+  "date": "2026-12-01",
+  "subject": "Mejoras que no se notan, pesos escritos a mano y expertos en la entrada",
+  "preheader": "Tres papers de noviembre: agentes que se mejoran solos y se estancan, una IA que escribe otra y expertos que se suman sin reentrenar.",
+  "intro": "Esta edición trae tres trabajos de las últimas dos semanas sobre cómo cambia un modelo después de entrenado: un agente que reescribe sus instrucciones, una IA que escribe a mano los números de otra red y un modelo que suma expertos sin tocar sus pesos.\n\nCada post explica la idea con palabras simples y un par de clips animados. Si quieres el detalle técnico, está al final de cada uno.",
+  "posts": [
+    {
+      "slug": "mejoras-perdidas-en-el-ruido",
+      "blurb": "Un agente que se mejora solo propone cambios útiles, pero la prueba que decide cuál quedarse es tan ruidosa que acierta cuál de dos cambios es mejor solo 49,7 % de las veces. Por eso el puntaje sube y el agente no."
+    },
+    {
+      "slug": "pesos-escritos-a-mano",
+      "blurb": "Cuando tres IA tuvieron que escribir sin entrenamiento los números de otra red, ninguna eligió un Transformer: armaron tablas de hechos. Una de ellas acierta más que el mejor Transformer escrito por la misma IA, con unas 1.800 veces menos parámetros."
+    },
+    {
+      "slug": "expertos-en-la-entrada",
+      "blurb": "En vez de fusionar expertos dentro del modelo, cada uno se guarda en 256 vectores que se ponen delante de la pregunta. Cuatro juntos igualan a la fusión en los pesos, y sumar uno nuevo no obliga a reentrenar nada."
+    }
+  ]
+}

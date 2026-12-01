@@ -1,0 +1,57 @@
+import post from "./post.json";
+import { PostShell, postMetadata } from "@/app/components/blog/post-shell";
+export const metadata = postMetadata(post);
+export default function Layout({ children }) { return <PostShell post={post}>{children}</PostShell>; }
+
+import Clip1 from "./clips/clip-1";
+import Clip2 from "./clips/clip-2";
+
+Muchos modelos de lenguaje mejoran en su última etapa con **aprendizaje por refuerzo** (RL, por sus siglas en inglés): el modelo intenta resolver problemas y se premia lo que sale bien. Como cada área trae sus propios problemas y su forma de revisar las respuestas, lo común es entrenar por separado un **experto** en matemáticas, otro en programación, otro en seguir instrucciones, y después juntarlos en un solo modelo.
+
+Juntarlos tiene un costo. Las técnicas habituales mezclan los expertos dentro de los números del modelo. Cada vez que llega un experto nuevo hay que rehacer la mezcla completa, y lo que el modelo ya sabía hacer fuera de esas áreas puede empeorar.
+
+Un equipo de 28 autores, con Zhen Zhang como primer autor y participantes de la Universidad de California en Santa Bárbara y otras instituciones, propuso en noviembre de 2026 otra salida, llamada CSPD. En vez de tocar el modelo, cada experto se guarda en la **entrada**: una pequeña instrucción aprendida que se pone delante de la pregunta. La idea de esas instrucciones aprendidas, llamadas *soft prompts* (prompts suaves), existe desde 2021; lo nuevo es usarlas para guardar expertos entrenados por refuerzo y combinarlas sin entrenarlas juntas.
+
+<Destacado>
+Piensa en un cocinero que no cambia. Con su forma de trabajar, resuelve bien 24,9 % de los pedidos difíciles. Un chef especialista resuelve 44,05 %. En vez de reentrenar al cocinero, el chef le deja una tarjeta sobre la mesa, escrita a partir de sus mejores platos. Con la tarjeta delante, el mismo cocinero llega a 45,65 %. Si mañana llega otro chef, deja otra tarjeta al lado. Nadie reescribe las tarjetas anteriores, y si una sobra, se quita.
+</Destacado>
+
+<Clip1 />
+
+En el clip, los números son reales: vienen de una prueba de tareas de programación (SWE-bench Verified), con un modelo de 32.000 millones de parámetros y su versión experta, DeepSWE. La "tarjeta" son 256 **vectores**: listas de números del mismo tipo que el modelo usa para representar las palabras, pero que no corresponden a ninguna palabra. El modelo base no cambia en ningún momento.
+
+Una aclaración: el clip dibuja 16 casillas, no 256. Y en el artículo, a veces la versión con prompt supera al experto, como aquí, pero no siempre.
+
+## Cómo se arma cada tarjeta
+
+El paso clave se llama **destilación** (pasar lo que sabe un modelo a otro). Primero, el experto responde muchas preguntas de su área y se guardan solo las respuestas correctas. Después se le pide al modelo base que reproduzca esas respuestas, con el prompt delante. Lo único que se ajusta son los 256 vectores del prompt; los números del modelo quedan congelados.
+
+Para que un prompt funcione aunque tenga otros delante, en la mitad de los ejemplos de entrenamiento se le pone antes un trozo de otras preguntas de su misma área, de 128 a 256 *tokens* (pedacitos de palabra).
+
+Sumar expertos es pegar sus prompts uno tras otro. En el siguiente clip llegan cuatro expertos: instrucciones, ciencia, código y matemáticas. Cada prompt nuevo se pone delante de los anteriores. El promedio en las cuatro áreas pasa de 50,41 a 60,99, 61,67, 63,67 y 67,83: puedes seguir con lápiz cuánto aporta cada uno (el experto en instrucciones suma 10,58 puntos; el de matemáticas, 4,16).
+
+<Clip2 />
+
+## Por qué importa
+
+Los autores reportan que un solo prompt recupera al menos 90 % de la mejora del experto en 22 de 23 casos de matemáticas, programación y agentes, y que iguala o supera al experto en 15. Los cuatro prompts juntos (67,83) quedan a la par de la técnica de destilación que fusiona a los cuatro expertos en los pesos, MOPD (67,79). Fuera de esas cuatro áreas, en seis pruebas que no usaron para entrenar, el promedio de CSPD es 56,6 contra 53,5 de MOPD.
+
+También es barato de usar. Como todos los expertos son entradas para el mismo modelo, preguntas con prompts distintos pueden atenderse juntas. En sus mediciones, la velocidad queda a menos de 1,5 % de la del modelo sin nada, y con 32 pedidos simultáneos, cada uno con su propio adaptador, produce 2,40 veces más texto por segundo que LoRA, otra forma común de añadir adaptadores.
+
+Los límites: la combinación se probó con un solo modelo base y cuatro áreas. Los expertos interactúan: al sumar código, la puntuación en seguir instrucciones baja de 66,71 a 64,58 (y vuelve a subir con matemáticas). Cada prompt alarga la entrada en 256 posiciones, cada tarjeta sirve solo para el modelo con el que se entrenó y hace falta un experto entrenado por refuerzo para crearla.
+
+<Profundizar title="Los detalles técnicos">
+
+**Soft prompt (instrucción aprendida).** Es una secuencia de vectores que se inserta en el mensaje de sistema, antes de la pregunta. No son palabras: se ajustan con gradientes como cualquier parámetro, pero viven en la entrada y no dentro de las capas.
+
+**Destilación por secuencias (copiar respuestas completas).** Se entrena con respuestas completas del experto que pasaron el verificador. En el artículo, incluso con respuestas en las que solo 69 % eran correctas se recupera 90,5 % de la mejora.
+
+**Qué aprende el prompt.** En un experto de matemáticas, el prompt cierra 86,8 % de la diferencia entre el modelo base y el experto. Lo hace sobre todo volviendo al modelo más revisador: sube la probabilidad de palabras como "?", "But" y "Check". Escribir en palabras "revisa tu trabajo" cierra como mucho 2,1 %.
+
+**MOPD (destilación con varios maestros).** Entrena al modelo, cambiando sus pesos, contra todos los expertos a la vez. Hay que repetirla cada vez que llega un experto nuevo.
+
+Montaje experimental: 23 pares de modelo base y experto públicos, de 7.000 a 35.000 millones de parámetros. Para la combinación, el modelo base es M2RL-SFT (a partir de Qwen3-4B-Base) y las pruebas son AIME24, LiveCodeBench v5, GPQA-Diamond e IFBench.
+
+Artículo: [Composable Soft-Prompt Distillation of RL Experts: Toward Continual Post-Training](https://arxiv.org/abs/2611.27376), de Zhen Zhang, Changyi Yang, Xuehai He y otros. Publicado en arXiv el 20 de noviembre de 2026.
+
+</Profundizar>

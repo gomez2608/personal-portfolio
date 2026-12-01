@@ -1,0 +1,27 @@
+{
+  "slug": "mejoras-perdidas-en-el-ruido",
+  "title": "Agentes que se mejoran solos: el problema no es proponer, es notar la mejora",
+  "hook": "Una IA que reescribe sus propias instrucciones puede proponer mejoras reales y aun así no avanzar: la prueba que decide cuál quedarse es demasiado ruidosa.",
+  "date": "2026-12-01",
+  "issue": 2,
+  "status": "published",
+  "paper": {
+    "title": "The Resolution Hypothesis: Agent Evolution's Key Is Identifying Improvements",
+    "url": "https://arxiv.org/abs/2611.23068",
+    "authors": [
+      "Yuanhao Zeng",
+      "Shaocheng Lan",
+      "Ao Lu",
+      "Kuang Yan",
+      "Heng Lin",
+      "Xinang Xu",
+      "Yuan Luo",
+      "Yueting Wang",
+      "Yexin Li",
+      "Ruo Shan",
+      "Kan Ren"
+    ],
+    "published": "2026-11-17"
+  },
+  "opinion": null
+}

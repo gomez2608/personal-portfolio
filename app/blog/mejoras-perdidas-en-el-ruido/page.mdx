@@ -1,0 +1,57 @@
+import post from "./post.json";
+import { PostShell, postMetadata } from "@/app/components/blog/post-shell";
+export const metadata = postMetadata(post);
+export default function Layout({ children }) { return <PostShell post={post}>{children}</PostShell>; }
+
+import Clip1 from "./clips/clip-1";
+import Clip2 from "./clips/clip-2";
+
+Un **agente** es un modelo de lenguaje que hace tareas por varios pasos: escribe comandos, lee lo que pasó y decide qué hacer después. Una idea muy de moda es que el agente se mejore solo. El modelo no cambia por dentro: cambian sus instrucciones, una lista de **habilidades** (notas del tipo "antes de entregar, corre las pruebas") o una memoria de lo que le funcionó. A eso se le llama *agent evolution* (evolución de agentes).
+
+El ciclo es simple. Un modelo propone cambios, cada cambio se prueba en un grupo de tareas y el ciclo se queda con el que puntuó más alto. Ronda tras ronda, el agente debería ir mejorando. Pero los resultados no son consistentes: el mismo método funciona en una prueba y en otra no, y los métodos se turnan el primer lugar de un artículo a otro.
+
+Un equipo de la Universidad ShanghaiTech, con Yuanhao Zeng como primer autor, publicó en noviembre de 2026 una explicación que ellos llaman **la hipótesis de la resolución**: el cuello de botella no está en proponer mejoras, sino en reconocerlas. Para ponerla a prueba usaron siete métodos de evolución, seis modelos y más de 10 millones de llamadas a modelos. Otros trabajos ya habían notado que estos métodos son frágiles; lo nuevo es medir por separado las dos piezas del ciclo.
+
+<Destacado>
+Piensa en un concurso de cocina con un catador que cambia de opinión cada vez que prueba el mismo plato. Hay cuatro versiones nuevas de una receta, y la de siempre saca 50 puntos. El catador prueba cada versión una sola vez. La D le gusta mucho ese día: 57. La A le parece floja: 47. Te quedas con la D. Si el mismo catador probara cada plato muchas veces y promediaras, verías que la A vale 54 y la D, 46. Elegiste la peor porque el catador varía más que lo que separa a las recetas.
+</Destacado>
+
+<Clip1 />
+
+Eso es lo que pasa en cada ronda del ciclo. Cada cambio se prueba pocas veces, y el mismo agente con las mismas instrucciones no resuelve siempre las mismas tareas. Si las diferencias reales entre cambios son menores que esa variación, el ciclo elige casi al azar. Los nombres y los números del clip son inventados para el ejemplo; los del artículo vienen más abajo.
+
+Los autores llaman **resolución** de una evaluación a la mejora más pequeña que puede distinguir del **ruido** (la variación que aparece al repetir la prueba). Por debajo de esa resolución, elegir entre dos cambios es como tirar una moneda.
+
+## Las dos mitades del ciclo
+
+Primero, ¿el modelo propone mejoras de verdad? Los autores generaron 100 habilidades candidatas para tareas de Terminal-Bench, una prueba de referencia donde el agente trabaja en una terminal de comandos, y midieron cada una 16 veces en cada una de 10 tareas. Sí había mejoras: la mejor habilidad compartida resolvía 57,5 % de las tareas, frente a 49,2 % del promedio del grupo. Proponer no es el problema.
+
+Segundo, ¿el ciclo las reconoce? Con un segundo grupo de 100 habilidades, compararon de a pares cuál elegía cada método de selección y cuál era mejor de verdad, medido con muchas repeticiones. Elegir por el puntaje de una sola prueba acierta en 49,7 % de los pares; al azar se acierta en 50 %. Pedirle a otro modelo que lea lo que hizo el agente y opine tampoco ayuda: los jueces probados aciertan entre 45,4 % y 49,0 %. Y los cambios que empeoran al agente son 30,5 % del grupo, pero 62,1 % de los que el ciclo acepta.
+
+<Clip2 />
+
+Cada ronda compara el puntaje de un cambio con el del actual y se queda con el que salió más alto. Dentro del ciclo, el puntaje sube entre 6,9 y 9,0 puntos porcentuales. Cuando los autores volvieron a medir cada versión, con 8 intentos por tarea en lugar de uno, la ganancia real quedó entre +0,4 y −3,2 puntos. La forma de las curvas del clip es ilustrativa; los valores finales están dentro de esos rangos.
+
+## Por qué importa
+
+Lo mismo pasa al comparar métodos. En los artículos que revisaron, el método nuevo le gana al mejor rival por una mediana de 3,4 puntos, y ninguno de esos resultados informa cuánto varía de una corrida a otra. Según los autores, dos corridas del mismo método pueden diferir más que eso. En Terminal-Bench, con una sola corrida por método, una tabla de resultados elige al mejor de cuatro métodos solo 33 % de las veces, contra 25 % al azar.
+
+Las ganancias grandes sí se ven, pero muchas vienen de un atajo de la evaluación, como una regla que se adapta a un corrector que solo acepta un formato de respuesta. Esa sola frase recupera una mediana de 90 % de la ganancia; al corregir la evaluación, la ganancia mediana cae de 17,6 a 0,8 puntos.
+
+La propuesta no es un método nuevo de evolución, sino medir mejor: revisar conductas intermedias (por ejemplo, si el agente corre las pruebas después de editar un archivo), que en su análisis preliminar tienen entre 13 y 57 veces menos ruido, y publicar cuánto varía cada resultado.
+
+Los límites: solo estudian agentes con el modelo congelado; la parte de los grupos de candidatos usa solo Terminal-Bench; y no descartan que modelos mucho más fuertes tengan menos ruido.
+
+<Profundizar title="Los detalles técnicos">
+
+**Artefacto (lo que el ciclo modifica).** Es el estado externo que produce la evolución: instrucciones, una biblioteca de habilidades, una memoria o el código que rodea al agente (*harness*). El modelo no cambia.
+
+**σ y τ (dos fuentes de variación).** σ es el ruido de evaluar el mismo artefacto varias veces; τ es cuánto varía la calidad real de los artefactos que salen de corridas distintas del mismo método. Para saber si un artefacto mejora a otro basta con acotar σ; para comparar dos métodos hay que acotar σ y τ, porque cada corrida produce un artefacto distinto. En las pruebas medidas, σ va de 1,0 a 4,5 puntos y τ, de 0 a 12,3.
+
+**Cuántas corridas hacen falta.** Para detectar una diferencia real de 3,4 puntos con 80 % de probabilidad, los autores calculan unas 5 corridas por método en SpreadsheetBench y 23 en Terminal-Bench. Por eso proponen medir por separado al que propone (la calidad de la mejor de K propuestas, *Quality@K*) y al que elige.
+
+Montaje experimental: siete métodos (GEPA, SkillOpt-Lite, Trace2Skill, ReasoningBank, HarnessLens, Meta-Harness y AHE), seis modelos y cuatro pruebas principales (ALFWorld, SpreadsheetBench, OfficeQA y Terminal-Bench v2.1), con 1.030 corridas de evolución.
+
+Artículo: [The Resolution Hypothesis: Agent Evolution's Key Is Identifying Improvements](https://arxiv.org/abs/2611.23068), de Yuanhao Zeng, Shaocheng Lan, Ao Lu y otros. Publicado en arXiv el 17 de noviembre de 2026.
+
+</Profundizar>
