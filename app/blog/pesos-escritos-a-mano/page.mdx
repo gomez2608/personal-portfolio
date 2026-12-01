@@ -1,0 +1,55 @@
+import post from "./post.json";
+import { PostShell, postMetadata } from "@/app/components/blog/post-shell";
+export const metadata = postMetadata(post);
+export default function Layout({ children }) { return <PostShell post={post}>{children}</PostShell>; }
+
+import Clip1 from "./clips/clip-1";
+import Clip2 from "./clips/clip-2";
+
+Una red neuronal es, al final, una lista enorme de números llamados **pesos** o **parámetros**. Normalmente nadie los escribe: se ajustan solos con el **descenso de gradiente**, el entrenamiento habitual, que mira muchísimos ejemplos y corrige todos los números un poquito cada vez. El **Transformer**, la arquitectura de casi todos los modelos de lenguaje actuales, se volvió el estándar en parte porque se entrena muy bien así y corre rápido en las tarjetas gráficas.
+
+Desde hace poco existe otra forma, llamada *weight-space programming* (programación en el espacio de pesos): un modelo de lenguaje grande escribe directamente los pesos de otra red, sin entrenarla. Si nadie va a entrenar esa red, ¿sigue teniendo sentido que sea un Transformer?
+
+Hyunjong Ok y Jaeho Lee, de la Universidad de Ciencia y Tecnología de Pohang (POSTECH), en Corea del Sur, publicaron en noviembre de 2026 un trabajo que responde a esa pregunta. Le dieron a tres modelos grandes (Claude Opus 5.5, GPT-6.1 Sol y GPT-6 Astra) solo diez preguntas de ciencia de ejemplo y un entorno donde ejecutar código, y les pidieron construir un modelo que respondiera preguntas de opción múltiple. La idea de que un modelo escriba pesos viene de un trabajo anterior; lo nuevo aquí es dejar que también elija la forma del modelo y comparar.
+
+<Destacado>
+Piensa en dos maneras de preparar un examen de ciencias. Una es estudiar tanto que todo queda mezclado en la cabeza: sabes mucho, pero no podrías decir de dónde salió cada respuesta. La otra es escribir una libreta de fichas, un dato por ficha: "los huesos huecos hacen livianas a las aves". En el examen buscas la ficha que mejor encaja con la pregunta. Si una ficha está mal, la tachas y la reescribes, y solo cambian las respuestas que dependían de ella. Cuando a la IA le tocó escribir, eligió la libreta: una tabla de unos 0,94 millones de números que acierta 50,8 % de las preguntas, frente a 48,7 % de un Transformer de 1.720 millones de números escrito por la misma IA.
+</Destacado>
+
+<Clip1 />
+
+Con libertad para diseñar, los tres modelos llegaron por su cuenta a la misma estructura: frases simples con hechos, convertidas por un programa en filas de una tabla, y un procedimiento fijo que busca en esa tabla. Nada de capas de atención ni bloques densos. En el caso de Claude Opus 5.5, la tabla tiene 4.288 filas y un acierto de 50,8 % en la prueba ARC, unas 1.800 veces más pequeña que el Transformer más preciso que escribió (un Qwen3 de 1.720 millones de parámetros, con 48,7 %).
+
+La cuadrícula del clip es un dibujo, no los 1.720 millones de números, y los hechos de la tabla son versiones cortas, en español, de los del artículo.
+
+## Cómo responde la tabla
+
+Cada fila es un hecho escrito, guardado como un puñado de **conceptos** (grupos de palabras con el mismo sentido: "ave" y "aves" son uno solo). Para cada opción de respuesta, el modelo mira cada fila y calcula su **apoyo**: cuánto se parece la fila a la pregunta, multiplicado por cuánto se parece a la opción. Si una fila no tiene nada que ver con la pregunta o con la opción, su apoyo es cero. Por ejemplo, si una fila se parece 7 a la pregunta y 10 a la opción, su apoyo es 7 × 10 = 70 (esa división en 7 y 10 es inventada para el ejemplo). Gana la opción con el hecho mejor apoyado.
+
+El artículo sigue una pregunta real por dentro: "¿Qué adaptación ayuda a volar a un ave?". La fila escrita "los huesos huecos hacen livianas a las aves para que puedan volar" llega a un apoyo de 70. Las mejores filas de las otras tres opciones, sobre patas palmeadas, ojos de búho y picos, llegan solo a entre 13 y 22.
+
+<Clip2 />
+
+Así, cada respuesta se puede rastrear hasta una línea que una persona puede leer. Los autores lo midieron: si cada opción se puntúa solo con su mejor fila, el acierto apenas baja, de 50,8 % a 49,1 %. Y si borran una línea escrita y reconstruyen el modelo, cambian en promedio entre 0,5 y 1,8 respuestas de las 3.530 de la prueba. En un Transformer escrito por la misma IA cambian 4,8; en otro, que generaba sus números a partir de una misma semilla aleatoria, cambia 38 % de las respuestas.
+
+## Por qué importa
+
+Sin entrenamiento, la IA solo puede corregir lo que entiende: en una tabla encuentra la fila culpable de un error; en un Transformer, los números se pisan entre sí. Según los autores, cuando la IA escribe los mismos hechos dentro de un Transformer, este acierta en promedio 8 puntos menos que una búsqueda simple de palabras sobre ese mismo texto.
+
+Con esa idea diseñaron su propia variante de tabla, que lee siempre la misma cantidad de filas por pregunta. Los autores reportan que queda a unos tres puntos del acierto de las tablas diseñadas por la IA y responde hasta 17 veces más rápido que un Transformer del mismo tamaño en una tarjeta gráfica.
+
+Los límites son claros. Los modelos preentrenados siguen muy por encima: uno pequeño, ajustado para estas preguntas, llega a 82,1 %. La tabla solo recuerda hechos escritos: no encadena razonamientos, se queda cerca de 38 % en las preguntas difíciles y, sin cambios, acierta casi al azar en una prueba de conocimientos más amplia (MMLU). Y los autores reconocen que la IA quizá eligió la tabla porque es la solución clásica para este tipo de pregunta, no porque sea la mejor para escribir pesos.
+
+<Profundizar title="Los detalles técnicos">
+
+**Memoria asociativa (recordar por parecido).** Los autores leen el Transformer y la tabla como el mismo tipo de memoria: una consulta recupera los valores cuyas claves se le parecen. En el Transformer las claves son densas y se superponen; en la tabla, cada clave tiene unos siete conceptos de 3.368 posibles, casi nunca chocan y solo cuentan las filas mejor apoyadas.
+
+**Linajes (generaciones de modelos).** En cada generación, la IA recibe el mejor modelo anterior y su acierto en un conjunto de validación, y lo mejora. La mejor línea de Claude Opus 5.5 llegó a 54,4 % en la quinta generación.
+
+**La variante de los autores.** Guarda dos tablas: una de concepto a concepto y otra para pares de conceptos, con la dirección de cada par calculada directamente (sin buscar). Por pregunta lee 120 filas de la tabla de pares y hace un solo producto con la otra.
+
+Montaje experimental: 3.530 preguntas de opción múltiple de ARC (fácil y difícil). Como comparación, un Transformer de dos capas entrenado con descenso de gradiente sobre las 3.358 preguntas de entrenamiento acierta 29,8 %.
+
+Artículo: [Weight-Space Programming Doesn't Need Transformers](https://arxiv.org/abs/2611.22055), de Hyunjong Ok y Jaeho Lee. Publicado en arXiv el 17 de noviembre de 2026.
+
+</Profundizar>

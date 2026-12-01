@@ -1,0 +1,18 @@
+{
+  "slug": "pesos-escritos-a-mano",
+  "title": "Pesos escritos a mano: si una IA programa otra, no elige un Transformer",
+  "hook": "Cuando una IA tiene que escribir sin entrenamiento los números de otra red, arma una tabla de hechos que se puede leer y corregir línea por línea.",
+  "date": "2026-12-01",
+  "issue": 2,
+  "status": "published",
+  "paper": {
+    "title": "Weight-Space Programming Doesn't Need Transformers",
+    "url": "https://arxiv.org/abs/2611.22055",
+    "authors": [
+      "Hyunjong Ok",
+      "Jaeho Lee"
+    ],
+    "published": "2026-11-17"
+  },
+  "opinion": null
+}

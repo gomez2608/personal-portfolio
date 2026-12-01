@@ -11,12 +11,24 @@ export const clipRegistry: ClipRegistry = {
     "clip-1": () => import("@/app/blog/cuando-dejar-de-pensar/clips/clip-1"),
     "clip-2": () => import("@/app/blog/cuando-dejar-de-pensar/clips/clip-2"),
   },
+  "expertos-en-la-entrada": {
+    "clip-1": () => import("@/app/blog/expertos-en-la-entrada/clips/clip-1"),
+    "clip-2": () => import("@/app/blog/expertos-en-la-entrada/clips/clip-2"),
+  },
   "mal-jugador-buen-entrenador": {
     "clip-1": () => import("@/app/blog/mal-jugador-buen-entrenador/clips/clip-1"),
     "clip-2": () => import("@/app/blog/mal-jugador-buen-entrenador/clips/clip-2"),
   },
+  "mejoras-perdidas-en-el-ruido": {
+    "clip-1": () => import("@/app/blog/mejoras-perdidas-en-el-ruido/clips/clip-1"),
+    "clip-2": () => import("@/app/blog/mejoras-perdidas-en-el-ruido/clips/clip-2"),
+  },
   "mezcla-de-expertos": {
     "clip-1": () => import("@/app/blog/mezcla-de-expertos/clips/clip-1"),
     "clip-2": () => import("@/app/blog/mezcla-de-expertos/clips/clip-2"),
+  },
+  "pesos-escritos-a-mano": {
+    "clip-1": () => import("@/app/blog/pesos-escritos-a-mano/clips/clip-1"),
+    "clip-2": () => import("@/app/blog/pesos-escritos-a-mano/clips/clip-2"),
   },
 };
