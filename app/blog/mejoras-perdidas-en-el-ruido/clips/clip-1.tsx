@@ -80,13 +80,26 @@ function Scene() {
         <Card name={ROWS[3].name} y={ROWS[3].y} verdict={ROWS[3].verdict} />
       </Highlight>
 
-      {/* One test each: the score it got. */}
-      {ROWS.map((r, i) => (
-        <g key={`m-${i}`}>
-          <Dot x={sx(r.measured)} y={r.y} r={14} fill="muted" at={T.test(i)} />
-          <Label x={sx(r.measured) + 26} y={r.y} mono tone="slate" at={T.test(i)}>{r.measured}</Label>
-        </g>
-      ))}
+      {/* One test each: the score it got. The number goes on the side away from the
+          real-quality tick when the tick sits just to its right (row B), so they never touch. */}
+      {ROWS.map((r, i) => {
+        const left = r.real > r.measured && r.real - r.measured < 3;
+        return (
+          <g key={`m-${i}`}>
+            <Dot x={sx(r.measured)} y={r.y} r={14} fill="muted" at={T.test(i)} />
+            <Label
+              x={sx(r.measured) + (left ? -26 : 26)}
+              y={r.y}
+              anchor={left ? "end" : "start"}
+              mono
+              tone="slate"
+              at={T.test(i)}
+            >
+              {r.measured}
+            </Label>
+          </g>
+        );
+      })}
 
       {/* The real quality: the average over many tests. */}
       {ROWS.map((r, i) => (
