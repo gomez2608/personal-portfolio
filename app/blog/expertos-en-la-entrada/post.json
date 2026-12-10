@@ -40,5 +40,5 @@
     ],
     "published": "2026-11-20"
   },
-  "opinion": null
+  "opinion": "Lo que más me atrae de CSPD es que trata la experiencia como algo que se enchufa y se desenchufa. Hoy, sumar una habilidad a un modelo casi siempre significa volver a mezclar todo y cruzar los dedos para que no se rompa nada de lo anterior; aquí cada experto es una tarjeta aparte, y si una sobra, se quita. Además, que todas las tarjetas funcionen sobre el mismo modelo base hace que servir muchos especialistas a la vez sea casi gratis, y eso, en producción, pesa tanto como la precisión.\n\nLo que más me llamó la atención es un detalle: el prompt de matemáticas funciona sobre todo volviendo al modelo más revisador, pero escribirle \"revisa tu trabajo\" en palabras apenas logra un 2,1 % de lo mismo. Lo que aprenden estas tarjetas no es una instrucción que podríamos haber redactado nosotros. Mi duda es cómo escala: los expertos ya se estorban un poco con cuatro áreas, y cada tarjeta sirve solo para el modelo con el que se entrenó."
 }
