@@ -23,5 +23,5 @@
     ],
     "published": "2026-11-17"
   },
-  "opinion": null
+  "opinion": "Este me tocó de cerca, porque describe algo que todos hacemos: cambiar un prompt, correrlo contra unos cuantos ejemplos y quedarnos con la versión que salió más alta. Que elegir así acierte en 49,7 % de los casos, prácticamente una moneda, es incómodo de leer. Y que los cambios que empeoran al agente sean casi dos tercios de los que el ciclo acepta dice que el problema no es de falta de ideas, sino de cómo las medimos.\n\nLo que me llevo es un hábito más que un método: antes de comparar dos versiones, correr la misma varias veces y ver cuánto se mueve sola. Si esa variación es mayor que la mejora que estoy buscando, no tengo nada que celebrar todavía. Me gustaría ver esto repetido con modelos más fuertes y en más pruebas que Terminal-Bench, pero aunque el ruido baje, publicar cuánto varía cada resultado debería ser lo mínimo."
 }
