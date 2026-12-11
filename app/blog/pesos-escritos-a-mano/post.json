@@ -1,0 +1,18 @@
+{
+  "slug": "pesos-escritos-a-mano",
+  "title": "Pesos escritos a mano: si una IA programa otra, no elige un Transformer",
+  "hook": "Cuando una IA tiene que escribir sin entrenamiento los números de otra red, arma una tabla de hechos que se puede leer y corregir línea por línea.",
+  "date": "2026-12-01",
+  "issue": 2,
+  "status": "published",
+  "paper": {
+    "title": "Weight-Space Programming Doesn't Need Transformers",
+    "url": "https://arxiv.org/abs/2611.22055",
+    "authors": [
+      "Hyunjong Ok",
+      "Jaeho Lee"
+    ],
+    "published": "2026-11-17"
+  },
+  "opinion": "Lo que más me gusta es la razón por la que la IA eligió la tabla: si nadie va a entrenar la red, quien la escribe solo puede arreglar lo que entiende. Una fila con un hecho se lee, se corrige y se borra; millones de números que se pisan entre sí, no. Me parece una buena pista para cuando sean modelos los que construyan partes de otros sistemas: lo que importa no es solo que funcione, sino que se pueda revisar.\n\nMi lectura, que los autores no plantean así: se parece mucho a lo que ya hacemos al darle a un modelo una base de hechos para consultar en vez de esperar que lo tenga todo memorizado. Separar lo que el sistema sabe de cómo razona hace que corregir un error sea cambiar una línea. Pero no lo vería como un reemplazo: la tabla no encadena razonamientos, se queda en 38 % en las preguntas difíciles y un modelo preentrenado pequeño llega a 82,1 %. Y, como admiten ellos mismos, quizá la IA eligió la tabla solo porque es la solución clásica para este tipo de pregunta."
+}
